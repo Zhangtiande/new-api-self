@@ -57,6 +57,12 @@ func ApplyThinkingSuffixTemplate(jsonData []byte, info *RelayInfo) ([]byte, erro
 		}
 	}
 
+	// Explicit reasoning from the original or mapped model (or a request
+	// plugin) takes precedence over both templates, including the off default.
+	if info.ReasoningState() != nil {
+		return jsonData, nil
+	}
+
 	template := rule.Off
 	if isThinking {
 		template = rule.On

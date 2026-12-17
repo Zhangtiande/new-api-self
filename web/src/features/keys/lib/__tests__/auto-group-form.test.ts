@@ -52,6 +52,7 @@ const baseApiKey: ApiKey = {
   model_limits: '',
   allow_ips: '',
   max_context_tokens: 0,
+  allow_user_quota_query: false,
 }
 
 describe('API key Auto group form mapping', () => {
@@ -180,4 +181,47 @@ describe('API key Auto group form mapping', () => {
       'Auto groups must not contain duplicates'
     )
   })
+})
+
+describe('API key user quota query form mapping', () => {
+  test('lets a new key query the user quota by default', () => {
+    for (const defaultUseAutoGroup of [true, false]) {
+      const defaults = getApiKeyFormDefaultValues(defaultUseAutoGroup)
+
+      expect(defaults.allow_user_quota_query).toBe(true)
+      expect(transformFormDataToPayload(defaults).allow_user_quota_query).toBe(
+        true
+      )
+    }
+  })
+
+  test.each([true, false])(
+    'keeps the stored value %s when an existing key is edited and saved',
+    (stored) => {
+      const defaults = transformApiKeyToFormDefaults({
+        ...baseApiKey,
+        allow_user_quota_query: stored,
+      })
+
+      expect(defaults.allow_user_quota_query).toBe(stored)
+      expect(transformFormDataToPayload(defaults).allow_user_quota_query).toBe(
+        stored
+      )
+    }
+  )
+})
+
+describe('API key context limit form mapping', () => {
+  test.each([-1, 0, 128000])(
+    'keeps the stored context limit %s when an existing key is edited and saved',
+    (stored) => {
+      const defaults = transformApiKeyToFormDefaults({
+        ...baseApiKey,
+        max_context_tokens: stored,
+      })
+      const payload = transformFormDataToPayload(defaults)
+
+      expect(payload.max_context_tokens).toBe(stored)
+    }
+  )
 })

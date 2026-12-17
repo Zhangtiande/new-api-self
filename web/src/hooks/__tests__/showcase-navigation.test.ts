@@ -16,7 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@testing-library/react'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { useAuthStore } from '@/stores/auth-store'
@@ -36,9 +38,17 @@ afterEach(() => {
   useAuthStore.getState().auth.reset()
 })
 
+function renderSidebarView() {
+  const client = new QueryClient()
+  return renderHook(() => useSidebarView(), {
+    wrapper: ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children),
+  })
+}
+
 test('administrators can open the showcase directly from root navigation', () => {
   useAuthStore.getState().auth.setUser({ id: 1, username: 'test', role: 10 })
-  const { result } = renderHook(() => useSidebarView())
+  const { result } = renderSidebarView()
   const item = result.current.navGroups
     .flatMap((group) => group.items)
     .find((entry) => entry.url === '/dashboard/showcase')
@@ -47,7 +57,7 @@ test('administrators can open the showcase directly from root navigation', () =>
 
 test('showcase navigation is hidden for non-administrators', () => {
   useAuthStore.getState().auth.setUser({ id: 1, username: 'test', role: 1 })
-  const { result } = renderHook(() => useSidebarView())
+  const { result } = renderSidebarView()
   expect(
     result.current.navGroups
       .flatMap((group) => group.items)
@@ -58,7 +68,7 @@ test('showcase navigation is hidden for non-administrators', () => {
 test('showcase follows the existing console detail visibility setting', () => {
   useAuthStore.getState().auth.setUser({ id: 1, username: 'test', role: 10 })
   config.modules = JSON.stringify({ console: { enabled: true, detail: false } })
-  const { result } = renderHook(() => useSidebarView())
+  const { result } = renderSidebarView()
   expect(
     result.current.navGroups
       .flatMap((group) => group.items)
