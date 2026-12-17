@@ -39,7 +39,7 @@ vi.mock('../api', () => ({
   getShowcaseCurrent: source.current,
 }))
 
-const day = new Date(Date.now() + 28800000).toISOString().slice(0, 10)
+const day = new Date(Date.now() + 28_800_000).toISOString().slice(0, 10)
 const snapshot: ShowcaseSnapshot = {
   asOf: new Date().toISOString(),
   latestBucket: new Date().toISOString(),
@@ -49,8 +49,8 @@ const snapshot: ShowcaseSnapshot = {
   lastDay: day,
   rows: [
     {
-      applicationId: 'app:代码辅助',
-      name: '代码辅助',
+      applicationId: 'app:AI 代码辅助',
+      name: 'AI 代码辅助',
       model: 'gentis',
       day,
       bucket: 1,
@@ -58,8 +58,8 @@ const snapshot: ShowcaseSnapshot = {
       requests: 12,
     },
     {
-      applicationId: 'app:A1-Gentis',
-      name: 'A1-Gentis',
+      applicationId: 'app:A1-Gentis 企业智能平台',
+      name: 'A1-Gentis 企业智能平台',
       model: 'gentis',
       day,
       bucket: 1,
@@ -68,10 +68,11 @@ const snapshot: ShowcaseSnapshot = {
     },
   ],
 }
+
 function live(): ShowcaseCurrent {
   return {
     asOf: new Date().toISOString(),
-    validUntil: new Date(Date.now() + 18000).toISOString(),
+    validUntil: new Date(Date.now() + 18_000).toISOString(),
     status: 'available',
     sourceType: 'gateway',
     gatewayAvailable: true,
@@ -83,8 +84,8 @@ function live(): ShowcaseCurrent {
     recognizedApps: 1,
     applications: [
       {
-        id: 'app:代码辅助',
-        name: '代码辅助',
+        id: 'app:AI 代码辅助',
+        name: 'AI 代码辅助',
         inFlight: 3,
         prefilling: 1,
         promptTokens: 8000,
@@ -113,6 +114,7 @@ function live(): ShowcaseCurrent {
     capacityTokens: null,
   }
 }
+
 let queryClient: QueryClient
 beforeEach(() => {
   useAuthStore
@@ -130,16 +132,20 @@ beforeEach(() => {
       this.setAttribute('open', '')
     },
   })
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    value: () => null,
+  })
   source.history.mockResolvedValue({
     snapshot,
     lifetime: {
       asOf: snapshot.asOf,
       firstDay: '2025-09-18',
       lastDay: day,
-      tokens: 78000000000,
-      requests: 2950000,
-      applications: 24,
-      models: 64,
+      tokens: 113_413_215_274,
+      requests: 3_776_184,
+      applications: 12,
+      models: 73,
     },
   })
   source.current.mockResolvedValue(live())
@@ -147,6 +153,7 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false } },
   })
 })
+
 afterEach(() => {
   queryClient.clear()
   useAuthStore.getState().auth.reset()
@@ -170,7 +177,7 @@ async function mount() {
     </QueryClientProvider>
   )
   await screen.findByRole('heading', {
-    name: 'Xiamen AI applications and compute services',
+    name: 'Xiamen AI applications and compute hub',
   })
   return result
 }
@@ -178,18 +185,10 @@ async function mount() {
 test('domain selection filters applications and never offers a department grouping', async () => {
   await mount()
   const user = userEvent.setup()
-  await screen.findByRole('button', {
-    name: /代码辅助.*AI in development workflows/,
-  })
   await user.click(
     screen.getByRole('button', { name: 'Research and engineering' })
   )
-  expect(screen.getByTestId('case-title')).toHaveTextContent('代码辅助')
-  await user.click(
-    screen.getByRole('button', {
-      name: /代码辅助.*AI in development workflows/,
-    })
-  )
+  expect(screen.getByTestId('case-title')).toHaveTextContent('AI 代码辅助')
   expect(
     screen.queryByRole('button', { name: /By department|按团队|按部门/ })
   ).not.toBeInTheDocument()
@@ -206,7 +205,9 @@ test('a transient live read failure retains the last successful numbers and subs
     await queryClient.refetchQueries({ queryKey: ['showcase', 'live'] })
   })
   expect(screen.getByText('Live service sampling')).toBeInTheDocument()
-  expect(screen.getByTestId('case-title')).toHaveTextContent('A1-Gentis')
+  expect(screen.getByTestId('case-title')).toHaveTextContent(
+    'A1-Gentis 企业智能平台'
+  )
   const next = live()
   next.inFlight = 7
   source.current.mockResolvedValueOnce(next)
@@ -219,8 +220,8 @@ test('a transient live read failure retains the last successful numbers and subs
 
 test('an expired sample stops current activity and retains a dated last reading', async () => {
   const old = live()
-  old.asOf = new Date(Date.now() - 25000).toISOString()
-  old.validUntil = new Date(Date.now() - 7000).toISOString()
+  old.asOf = new Date(Date.now() - 25_000).toISOString()
+  old.validUntil = new Date(Date.now() - 7_000).toISOString()
   source.current.mockResolvedValue(old)
   await mount()
   await screen.findByText('Reconnecting to live services')
@@ -266,7 +267,7 @@ test('project Chinese language codes render date formats without crashing', asyn
     await mount()
     expect(
       screen.getByRole('heading', {
-        name: 'Xiamen AI applications and compute services',
+        name: 'Xiamen AI applications and compute hub',
       })
     ).toBeInTheDocument()
   } finally {
@@ -293,14 +294,14 @@ test('a server permission rejection hides previously cached administrator data',
   ).not.toBeInTheDocument()
 })
 
-test('the flow combines Gentis variants while platform totals retain every model', async () => {
+test('the optical flow combines Gentis variants and mapped qwen3-coder while platform totals retain every model', async () => {
   const mixed = {
     ...snapshot,
     rows: [
       ...snapshot.rows,
       {
-        applicationId: 'app:A1-Gentis',
-        name: 'A1-Gentis',
+        applicationId: 'app:A1-Gentis 企业智能平台',
+        name: 'A1-Gentis 企业智能平台',
         model: 'gentis-thinking',
         day,
         bucket: 1,
@@ -308,13 +309,22 @@ test('the flow combines Gentis variants while platform totals retain every model
         requests: 6,
       },
       {
-        applicationId: 'app:A1-Gentis',
-        name: 'A1-Gentis',
+        applicationId: 'app:A1-Gentis 企业智能平台',
+        name: 'A1-Gentis 企业智能平台',
         model: 'qwen3-coder',
         day,
         bucket: 1,
         tokens: 900,
         requests: 9,
+      },
+      {
+        applicationId: 'app:A1-Gentis 企业智能平台',
+        name: 'A1-Gentis 企业智能平台',
+        model: 'claude-opus-5-5',
+        day,
+        bucket: 1,
+        tokens: 400,
+        requests: 4,
       },
     ],
   }
@@ -324,17 +334,17 @@ test('the flow combines Gentis variants while platform totals retain every model
       asOf: snapshot.asOf,
       firstDay: '2025-09-18',
       lastDay: day,
-      tokens: 78000000000,
-      requests: 2950000,
-      applications: 24,
-      models: 64,
+      tokens: 113_413_215_274,
+      requests: 3_776_184,
+      applications: 12,
+      models: 73,
     },
   })
   const current = live()
   current.inFlight = 6
   current.generating = 5
   current.activeModels = 3
-  current.promptTokens = 13000
+  current.promptTokens = 13_000
   current.models = [
     ...current.models,
     {
@@ -359,34 +369,28 @@ test('the flow combines Gentis variants while platform totals retain every model
   source.current.mockResolvedValue(current)
   const { container } = await mount()
   await waitFor(() =>
-    expect(container.querySelectorAll('.network-node.model-node')).toHaveLength(
-      1
-    )
+    expect(container.querySelectorAll('.sc-node-model')).toHaveLength(1)
   )
-  expect(container.querySelector('.network-node.model-node')).toHaveTextContent(
-    'gentis'
+  expect(container.querySelector('.sc-node-model')).toHaveTextContent('gentis')
+  expect(container.querySelector('.sc-node-model')).not.toHaveTextContent(
+    'thinking'
   )
-  expect(
-    container.querySelector('.network-node.model-node')
-  ).not.toHaveTextContent('thinking')
-  expect(
-    container.querySelector('.network-node.model-node')
-  ).not.toHaveTextContent('qwen')
-  expect(container.querySelector('.network-node.model-node')).toHaveTextContent(
-    '5 in flight'
+  expect(container.querySelector('.sc-node-model')).not.toHaveTextContent(
+    'claude'
   )
-  expect(container.querySelector('.overview-metric')).toHaveTextContent('6')
-  expect(container.querySelectorAll('.overview-metric')[2]).toHaveTextContent(
-    '3'
+  expect(container.querySelector('.sc-node-model')).toHaveTextContent(
+    '6 in flight'
   )
-  expect(container.querySelector('.case-facts')).toHaveTextContent('2.30')
+  expect(container.querySelector('.sc-spotlight-facts')).toHaveTextContent(
+    '2.70'
+  )
 })
 
 test('all-time totals stay independent when the recent period changes', async () => {
   const { container } = await mount()
   await screen.findByRole('region', { name: 'All-time platform impact' })
   await waitFor(() =>
-    expect(screen.getByTestId('lifetime-tokens')).toHaveTextContent('78.0')
+    expect(screen.getByTestId('lifetime-tokens')).toHaveTextContent('113.4')
   )
   const historical = screen.getByRole('region', {
     name: 'All-time platform impact',

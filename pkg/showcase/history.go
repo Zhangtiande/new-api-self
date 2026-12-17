@@ -15,12 +15,45 @@ const maxSafeInteger int64 = 1<<53 - 1
 
 var (
 	showcaseZone = time.FixedZone("Asia/Shanghai", 8*60*60)
-	keyName      = regexp.MustCompile(`^(?:SI[0-9A-Z_]*|IC[0-9A-Z_]*|DIS|CBD|YMSLX)-[^-]+-(.+)$`)
+	keyName      = regexp.MustCompile(`^(?:SI[0-9A-Z_]*|S1[0-9A-Z_]*|IC[0-9A-Z_]*|DIS|CBD|YMSLX|YMCN|APP|COE|CCS[0-9A-Z_]*|MES[0-9A-Z_]*|ECD)-[^-]+-(.+)$`)
 	codeName     = regexp.MustCompile(`(?i)^(?:代码辅助|(?:MES[-_\s]*)?Cline[-_\s]*代码辅助)$`)
 	unsafeName   = regexp.MustCompile(`(?i)[\x00-\x1f\x7f<>]|(?:\d{1,3}\.){3}\d{1,3}|sk-|https?:|@`)
-	appAliases   = map[string]string{
-		"台湾日计A1-STAGE": "日计业务 A1", "yCopilot_YMCN": "yCopilot", "绩牛测试": "应用集成验证",
-		"技术组项目(外部)": "技术应用服务", "2D 转 3Dagent": "2D / 3D 智能体",
+	hiddenApps   = map[string]bool{
+		"绩牛测试":        true,
+		"业务自动化":       true,
+		"ehs":         true,
+		"ppt生成":       true,
+		"台湾日计a1-stage": true,
+		"生试进度管理":      true,
+		"日本modernize": true,
+		"pluginai":    true,
+		"fe工事项目":      true,
+		"三明恒利达工厂数字化":  true,
+	}
+	appAliases = map[string]string{
+		"a1-gentis":     "A1-Gentis 企业智能平台",
+		"gentis(dev)":   "A1-Gentis 企业智能平台",
+		"ycopilotv1":    "A1-Gentis 企业智能平台",
+		"智能体平台":         "A1-Gentis 企业智能平台（中国区）",
+		"ycopilot_ymcn": "A1-Gentis 企业智能平台（中国区）",
+		"代码辅助":          "AI 代码辅助",
+		"开发利用":          "AI 代码辅助",
+		"开发利用-多人":       "AI 代码辅助",
+		"开发支援":          "AI 代码辅助",
+		"coding":        "AI 代码辅助",
+		"gpt-web":       "AI 代码辅助",
+		"技术组项目(外部)":     "AI 代码辅助",
+		"会议纪要平台":        "智能会议纪要平台",
+		"网络安全监察平台":      "网络安全智能监察平台",
+		"人事智能体":         "人事智能体",
+		"人事智能体开发":       "人事智能体",
+		"aipoc":         "AI 创新场景孵化（POC）",
+		"2d 转 3dagent":  "AI 创新场景孵化（POC）",
+		"云智算":           "AI 问数",
+		"设备管理智能体":       "设备管理智能体",
+		"gimac":         "GIMAC",
+		"ymsm-3s":       "YMSM-3S",
+		"数字人":           "AI 数字人交互",
 	}
 )
 
@@ -42,14 +75,20 @@ func ApplicationFromKeyName(name string) ApplicationIdentity {
 	default:
 		if match := keyName.FindStringSubmatch(name); len(match) == 2 {
 			application = strings.TrimSpace(match[1])
+		} else if strings.HasSuffix(name, "-开发利用") && !unsafeName.MatchString(name) {
+			application = "开发利用"
 		}
 	}
 	if application == "" || application == "未归属应用" || unsafeName.MatchString(application) {
 		return ApplicationIdentity{ID: "unassigned", Name: "Unassigned application"}
 	}
+	normalized := strings.ToLower(application)
+	if hiddenApps[normalized] {
+		return ApplicationIdentity{ID: "unassigned", Name: "Unassigned application"}
+	}
 	if codeName.MatchString(application) {
-		application = "代码辅助"
-	} else if alias, ok := appAliases[application]; ok {
+		application = "AI 代码辅助"
+	} else if alias, ok := appAliases[normalized]; ok {
 		application = alias
 	}
 	application = limitRunes(application, 60)

@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-
 import type {
   ShowcaseApplication,
   ShowcaseApplicationModel,
@@ -30,140 +29,134 @@ import type {
   ShowcaseUsage,
 } from './types'
 
-// These editorial values are translation keys; application and model names remain source identities.
+// Translation keys for the six confirmed business domains.
 export const sceneDefinitions: ShowcaseSceneDefinition[] = [
+  {
+    id: 'platform',
+    name: 'Agents and platforms',
+    color: '#38f2c6',
+    note: 'Enterprise AI portals, agent orchestration and unified compute foundation',
+  },
   {
     id: 'development',
     name: 'Research and engineering',
-    color: '#66d9c4',
-    note: 'Model applications in coding tools, research and engineering workflows',
+    color: '#38bdf8',
+    note: 'Coding assistance, engineering support and development efficiency workflows',
   },
   {
     id: 'business',
     name: 'Production and business',
-    color: '#83b4ed',
-    note: 'Model applications in production management, business platforms and professional workflows',
+    color: '#f4c97a',
+    note: 'Core business systems, HR operations, equipment and manufacturing automation',
   },
   {
     id: 'knowledge',
     name: 'Knowledge and collaboration',
-    color: '#a3a8e7',
-    note: 'Knowledge interaction, retrieval, meetings and content organization',
+    color: '#818cf8',
+    note: 'Intelligent meeting minutes, enterprise Q&A and knowledge accumulation',
+  },
+  {
+    id: 'security',
+    name: 'Security and operations',
+    color: '#2dd4bf',
+    note: 'Cybersecurity inspection, EHS compliance and intelligent monitoring',
   },
   {
     id: 'content',
     name: 'Content and interaction',
-    color: '#d0b78b',
-    note: 'Content creation, digital humans and interactive services',
-  },
-  {
-    id: 'integration',
-    name: 'Platforms and integration',
-    color: '#87b9c3',
-    note: 'Model access, platform applications and integration validation',
+    color: '#f59e0b',
+    note: 'Digital humans, 2D/3D visual agents and content generation',
   },
 ]
 
+// Confirmed visitor-facing stories: 1-5 are featured spotlight tour cases; 10+ are visible portfolio apps.
 const stories: Record<string, ShowcaseApplicationStory> = {
-  'A1-Gentis': {
-    scene: 'business',
-    headline: 'Enterprise intelligence platform',
-    description:
-      'A unified model entry point provides multiple model services for enterprise applications, with usage attributed to each application.',
-    tags: ['Enterprise applications', 'Multiple models', 'Unified access'],
+  'A1-Gentis 企业智能平台': {
+    scene: 'platform',
+    headline:
+      'Enterprise multi-model intelligence hub providing unified AI access and agent services across business scenarios',
     featured: 1,
-  },
-  代码辅助: {
-    scene: 'development',
-    headline: 'AI in development workflows',
-    description:
-      'Model services support coding assistance, allowing development tools to call general, reasoning and coding models on demand.',
-    tags: ['Coding assistance', 'Development tools', 'Model services'],
-    featured: 2,
-  },
-  会议纪要平台: {
-    scene: 'knowledge',
-    headline: 'Meeting content enters knowledge workflows',
-    description:
-      'Model services support meeting content organization and minutes generation, connecting daily collaboration with enterprise knowledge.',
-    tags: [
-      'Meeting collaboration',
-      'Content organization',
-      'Knowledge accumulation',
-    ],
-    featured: 3,
-  },
-  'GPT-WEB': {
-    scene: 'knowledge',
-    headline: 'An intelligent interface for business users',
-    description:
-      'A unified interaction entry point connects model services for everyday questions and knowledge interaction.',
-    tags: ['Knowledge interaction', 'Unified entry point', 'Model calls'],
-    featured: 4,
   },
   'YMSM-3S': {
     scene: 'business',
-    headline: 'Intelligent services in professional business',
-    description:
-      'Model calls are integrated into professional applications, with actual service scale and model usage shown by application.',
-    tags: [
-      'Professional business',
-      'Application integration',
-      'Multiple model services',
-    ],
+    headline:
+      'Natively integrates large models into core professional business systems to empower front-line operations',
+    featured: 2,
+  },
+  智能会议纪要平台: {
+    scene: 'knowledge',
+    headline:
+      'Automatically organizes meeting discussions into structured minutes, turning daily collaboration into enterprise knowledge',
+    featured: 3,
+  },
+  网络安全智能监察平台: {
+    scene: 'security',
+    headline:
+      'Applies AI to cybersecurity inspection, log analysis and threat assessment to reinforce digital defenses',
+    featured: 4,
+  },
+  人事智能体: {
+    scene: 'business',
+    headline:
+      'Answers HR policy questions and process guidance around the clock for a warmer employee service experience',
     featured: 5,
+  },
+  'A1-Gentis 企业智能平台（中国区）': {
+    scene: 'platform',
+    headline:
+      'Enterprise multi-model intelligence hub providing unified AI access and agent services across business scenarios',
+    featured: 10,
+  },
+  'AI 代码辅助': {
+    scene: 'development',
+    headline:
+      'Intelligent coding assistance embedded in IDEs and CLIs, invoking specialized coding and deep reasoning models on demand',
+    featured: 11,
+  },
+  'AI 创新场景孵化（POC）': {
+    scene: 'platform',
+    headline:
+      'Rapidly validates emerging business ideas and new AI paradigms to accelerate concepts into production',
+    featured: 12,
+  },
+  'AI 问数': {
+    scene: 'platform',
+    headline:
+      'Unified cloud intelligence entry point connecting cloud compute orchestration with business intelligence needs',
+    featured: 13,
+  },
+  设备管理智能体: {
+    scene: 'business',
+    headline:
+      'Smart inspection and maintenance assistant for production lines and plant equipment across the full lifecycle',
+    featured: 14,
   },
   GIMAC: {
     scene: 'business',
-    headline: 'Model capabilities in business applications',
-    description:
-      'Standard interfaces provide model services for professional applications and connect business systems with computing capabilities.',
-    tags: [
-      'Business applications',
-      'Standard interfaces',
-      'Computing services',
-    ],
-    featured: 6,
+    headline:
+      'Brings standardized AI model capabilities into professional business systems to support intelligent upgrades',
+    featured: 15,
   },
-  数字人: {
+  'AI 数字人交互': {
     scene: 'content',
-    headline: 'Model services for digital human interaction',
-    description:
-      'Model calls support digital human applications, connecting content interaction with intelligent services.',
-    tags: ['Digital humans', 'Content interaction', 'Model calls'],
-    featured: 7,
-  },
-  生试进度管理: {
-    scene: 'business',
-    headline: 'Intelligent applications in management workflows',
-    description:
-      'Model services support trial production progress management, connecting a specific management workflow with intelligent capabilities.',
-    tags: [
-      'Progress management',
-      'Professional workflows',
-      'Business applications',
-    ],
-    featured: 8,
+    headline:
+      'Powers intelligent digital human dialogue and interactive presentations for exhibition halls and business briefings',
+    featured: 16,
   },
 }
 
 export function describeApplication(name: string): ShowcaseApplicationStory {
   if (Object.hasOwn(stories, name)) return stories[name]
-  let scene: ShowcaseSceneId = 'integration'
-  if (/代码|开发支援|Copilot/i.test(name)) scene = 'development'
-  else if (/人事|日计|工事|IoT|流转/i.test(name)) scene = 'business'
-  else if (/GPT|纪要|搜索|文档|翻译/i.test(name)) scene = 'knowledge'
-  else if (/数字人|图片|文生图|PPT|3D/i.test(name)) scene = 'content'
+  let scene: ShowcaseSceneId = 'platform'
+  if (/代码|开发|Copilot|coding/i.test(name)) scene = 'development'
+  else if (/安全|监察|EHS/i.test(name)) scene = 'security'
+  else if (/人事|设备|业务|制造|工厂/i.test(name)) scene = 'business'
+  else if (/纪要|知识|搜索|文档|翻译|GPT/i.test(name)) scene = 'knowledge'
+  else if (/数字人|图片|PPT|3D|视觉/i.test(name)) scene = 'content'
   return {
     scene,
-    headline: 'Model services for practical business scenarios',
-    description:
-      'Applications call model services through a unified entry point. Usage, active days and model relationships below come from recorded calls.',
-    tags: [
-      sceneDefinitions.find((item) => item.id === scene)?.name ??
-        'Platforms and integration',
-      'Unified model services',
-    ],
+    headline:
+      'Connects practical business workflows with unified enterprise model services',
     featured: 99,
   }
 }
@@ -178,10 +171,65 @@ export function modelType(name: string): string {
   return 'General model service'
 }
 
+// Verified against production channel model_mapping:
+// - qwen3-coder, gentis, gentis-thinking share the flagship Gentis engine
+// - qwen-3.8-27b(-thinking), gentis-lite(-thinking) share the Gentis Lite engine
+// - qwen3.5-35b-a3b(-thinking), qwen, gentis-turbo(-thinking) share the Gentis Turbo engine
+const GENTIS_MODEL_ALIASES: Record<string, string> = {
+  'qwen3-coder': 'gentis',
+  'qwen-3.8-27b': 'gentis-lite',
+  'qwen-3.8-27b-thinking': 'gentis-lite',
+  'qwen3.5-35b-a3b': 'gentis-turbo',
+  'qwen3.5-35b-a3b-thinking': 'gentis-turbo',
+  qwen: 'gentis-turbo',
+}
+
 export function modelFamilyId(name: string): string | null {
   const candidate = name.trim().toLowerCase()
+  if (!candidate || candidate === 'gentis-temp') return null
+  if (Object.hasOwn(GENTIS_MODEL_ALIASES, candidate)) {
+    return GENTIS_MODEL_ALIASES[candidate]
+  }
   if (!/^gentis(?:-|$)/.test(candidate)) return null
   return candidate.replace(/-thinking$/, '')
+}
+
+export function describeGentisModel(id: string): {
+  roleKey: string
+  detailKey: string
+} {
+  switch (id) {
+    case 'gentis':
+      return {
+        roleKey: 'Flagship reasoning engine',
+        detailKey: 'Deep reasoning, coding and complex enterprise workflows',
+      }
+    case 'gentis-lite':
+      return {
+        roleKey: 'Balanced lightweight engine',
+        detailKey: 'High-concurrency daily business and agent tasks',
+      }
+    case 'gentis-turbo':
+      return {
+        roleKey: 'High-speed response engine',
+        detailKey: 'Low-latency summaries, extraction and instant replies',
+      }
+    case 'gentis-sub':
+      return {
+        roleKey: 'Extended synergy engine',
+        detailKey: 'Supplementary multi-model capacity for enterprise portals',
+      }
+    case 'gentis-image':
+      return {
+        roleKey: 'Visual generation engine',
+        detailKey: 'Multimodal image synthesis for creative scenarios',
+      }
+    default:
+      return {
+        roleKey: 'Gentis model family',
+        detailKey: 'Unified enterprise model capability',
+      }
+  }
 }
 
 export function normalizeGentisUsageModels(
@@ -286,6 +334,7 @@ type ApplicationAccumulator = Omit<
   models: Map<string, ShowcaseApplicationModel>
   days: Map<string, ShowcaseDay>
 }
+
 type ModelAccumulator = Omit<ShowcaseModel, 'applicationIds'> & {
   applicationIds: Set<string>
 }
@@ -306,10 +355,10 @@ export function aggregateUsage(
   const apps = new Map<string, ApplicationAccumulator>()
   const models = new Map<string, ModelAccumulator>()
   const days = new Map<string, ShowcaseDay>()
-  let tokens = 0,
-    requests = 0,
-    unassignedTokens = 0,
-    unassignedRequests = 0
+  let tokens = 0
+  let requests = 0
+  let unassignedTokens = 0
+  let unassignedRequests = 0
 
   for (const row of snapshot.rows) {
     if (row.day < firstDay || row.day > snapshot.lastDay) continue
@@ -330,7 +379,6 @@ export function aggregateUsage(
       unassignedTokens += row.tokens
       unassignedRequests += row.requests
     } else {
-      // The server owns canonical identity and privacy filtering; names never recreate an ID.
       const app = apps.get(row.applicationId) ?? {
         id: row.applicationId,
         name: row.name,
@@ -389,6 +437,7 @@ export function aggregateUsage(
       activeDays: app.days.size,
     }))
     .sort((a, b) => b.tokens - a.tokens || a.id.localeCompare(b.id))
+
   const scenes = sceneDefinitions
     .map((scene) => {
       const members = applications.filter((app) => app.scene === scene.id)
@@ -400,6 +449,7 @@ export function aggregateUsage(
       }
     })
     .filter((scene) => scene.applications > 0)
+
   return {
     tokens,
     requests,
@@ -416,6 +466,19 @@ export function aggregateUsage(
   }
 }
 
+export function computeOperatingDays(
+  firstDay?: string | null,
+  lastDay?: string | null
+): number | null {
+  if (!firstDay || !lastDay) return null
+  const start = Date.parse(`${firstDay}T00:00:00Z`)
+  const end = Date.parse(`${lastDay}T00:00:00Z`)
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
+    return null
+  }
+  return Math.floor((end - start) / 86_400_000) + 1
+}
+
 export function formatAmount(
   value: number,
   kind = 'tokens'
@@ -429,10 +492,9 @@ export function formatAmount(
   const scale = scales.find((item) => value >= item.divisor)
   const suffix = kind === 'requests' ? 'requests' : ''
   if (scale) {
+    const scaled = value / scale.divisor
     return {
-      value: (value / scale.divisor).toFixed(
-        value / scale.divisor < 10 ? 2 : 1
-      ),
+      value: scaled.toFixed(scaled < 10 ? 2 : 1),
       unit: suffix ? `${scale.unit} ${suffix}` : scale.unit,
     }
   }
@@ -442,4 +504,17 @@ export function formatAmount(
     }).format(value),
     unit: suffix,
   }
+}
+
+export function formatDuration(ms?: number | null): {
+  value: string
+  unit: string
+} {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) {
+    return { value: '—', unit: '' }
+  }
+  if (ms >= 1000) {
+    return { value: (ms / 1000).toFixed(ms >= 10000 ? 1 : 2), unit: 's' }
+  }
+  return { value: String(Math.round(ms)), unit: 'ms' }
 }

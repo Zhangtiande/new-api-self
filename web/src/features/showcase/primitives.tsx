@@ -16,150 +16,121 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { formatAmount } from './data'
-import type { ShowcaseDay } from './types'
 
-export function Heading(props: {
-  number: string
-  title: string
-  english: string
-  children?: ReactNode
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className='section-heading'>
-      <div>
-        <span className='section-index'>{props.number}</span>
-        <h2>{t(props.title)}</h2>
-        <span className='section-english'>{props.english}</span>
-      </div>
-      {props.children}
-    </div>
-  )
+function useAnimatedValue(target?: number | null): number | null | undefined {
+  const [displayed, setDisplayed] = useState(target)
+  const previousRef = useRef(target)
+
+  useEffect(() => {
+    const from = previousRef.current
+    previousRef.current = target
+    if (
+      target == null ||
+      from == null ||
+      !Number.isFinite(target) ||
+      !Number.isFinite(from) ||
+      target === from ||
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setDisplayed(target)
+      return
+    }
+    let frameId = 0
+    const duration = 520
+    const startedAt = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setDisplayed(from + (target - from) * eased)
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick)
+      }
+    }
+    frameId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frameId)
+  }, [target])
+
+  return displayed
 }
 
 export function Amount(props: {
   value?: number | null
   kind?: string
   suffix?: string
+  animate?: boolean
+  className?: string
 }) {
   const { t } = useTranslation()
-  const amount =
-    props.value == null ? null : formatAmount(props.value, props.kind)
+  const animated = useAnimatedValue(props.animate ? props.value : null)
+  const resolved = props.animate ? animated : props.value
+  const amount = resolved == null ? null : formatAmount(resolved, props.kind)
+
+  let displayValue = amount?.value ?? '—'
+  if (
+    resolved != null &&
+    Number.isFinite(resolved) &&
+    resolved > 0 &&
+    resolved < 0.1
+  ) {
+    displayValue = '<0.1'
+  }
+
   return (
-    <span className='amount'>
-      <strong>{amount?.value ?? '—'}</strong>
-      <small>
-        {amount ? t(amount.unit) : ''}
-        {props.suffix}
-      </small>
+    <span className={`sc-amount ${props.className || ''}`}>
+      <strong>{displayValue}</strong>
+      {(amount?.unit || props.suffix) && (
+        <small>
+          {amount?.unit ? t(amount.unit) : ''}
+          {props.suffix || ''}
+        </small>
+      )}
     </span>
   )
 }
 
-export function Metric(props: {
+export function ArcGauge(props: {
   label: string
-  value?: number | null
-  unit?: string
-  ratio?: boolean
+  valueText: string
+  unitText?: string
   note: string
-  tone?: string
+  ratio: number | null
+  tone: 'cyan' | 'gold'
 }) {
-  const { t } = useTranslation()
-  let amount = props.value == null ? null : formatAmount(props.value)
-  if (props.ratio && props.value != null) {
-    amount = { value: (props.value * 100).toFixed(1), unit: '%' }
-  }
-  return (
-    <div className={`overview-metric ${props.tone || ''}`}>
-      <span>{t(props.label)}</span>
-      <div>
-        <strong>
-          {!props.ratio &&
-          props.value != null &&
-          props.value > 0 &&
-          props.value < 0.1
-            ? '<0.1'
-            : (amount?.value ?? '—')}
-        </strong>
-        <small>
-          {amount ? t(amount.unit) : ''}
-          {props.unit}
-        </small>
-      </div>
-      <p>{props.note}</p>
-    </div>
-  )
-}
+  const radius = 32
+  const circumference = 2 * Math.PI * radius
+  const clamped =
+    props.ratio == null ? 0 : Math.max(0.04, Math.min(1, props.ratio))
+  const dashOffset = circumference * (1 - clamped)
 
-export function UsageTrend(props: {
-  days: ShowcaseDay[]
-  metric: 'tokens' | 'requests'
-}) {
-  const { t } = useTranslation()
-  const [hover, setHover] = useState<number | null>(null)
-  const maximum = Math.max(1, ...props.days.map((day) => day[props.metric]))
-  const points = props.days.map((day, index) => [
-    props.days.length > 1 ? (index / (props.days.length - 1)) * 600 : 300,
-    76 - (day[props.metric] / maximum) * 66,
-  ])
-  const path = points
-    .map(([x, y], index) => `${index ? 'L' : 'M'}${x},${y}`)
-    .join(' ')
-  const selected = props.days[hover ?? -1] || props.days.at(-1)
   return (
-    <div className='usage-trend'>
-      <div className='usage-readout'>
-        <span>{selected?.day.slice(5) || t('No records')}</span>
-        <Amount value={selected?.[props.metric]} kind={props.metric} />
+    <div className={`sc-gauge sc-gauge-${props.tone}`}>
+      <div className='sc-gauge-ring' aria-hidden='true'>
+        <svg viewBox='0 0 80 80'>
+          <circle className='sc-gauge-track' cx='40' cy='40' r={radius} />
+          {props.ratio != null && (
+            <circle
+              className='sc-gauge-arc'
+              cx='40'
+              cy='40'
+              r={radius}
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          )}
+        </svg>
+        <div className='sc-gauge-readout'>
+          <strong>{props.valueText}</strong>
+          {props.unitText && <small>{props.unitText}</small>}
+        </div>
       </div>
-      <div className='usage-chart'>
-        {props.days.length > 0 ? (
-          <>
-            <svg
-              viewBox='0 0 600 86'
-              preserveAspectRatio='none'
-              role='img'
-              aria-label={t('Daily recorded usage')}
-            >
-              <path className='chart-grid' d='M0 10H600 M0 43H600 M0 76H600' />
-              <path className='usage-line' d={path} />
-              {points.length === 1 && (
-                <circle
-                  cx={points[0][0]}
-                  cy={points[0][1]}
-                  r='3'
-                  fill='#d4bc8f'
-                />
-              )}
-            </svg>
-            <div className='usage-targets'>
-              {props.days.map((day, index) => (
-                <button
-                  type='button'
-                  key={day.day}
-                  onMouseEnter={() => setHover(index)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(index)}
-                  onBlur={() => setHover(null)}
-                  aria-label={`${day.day}: ${day[props.metric]} ${t(props.metric === 'tokens' ? 'Tokens' : 'Requests')}`}
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <p className='empty-state'>
-            {t('No usage recorded for this period')}
-          </p>
-        )}
-      </div>
-      <div className='usage-axis'>
-        <span>{props.days[0]?.day.slice(5)}</span>
-        <span>{t('Daily totals')}</span>
-        <span>{props.days.at(-1)?.day.slice(5)}</span>
+      <div className='sc-gauge-copy'>
+        <span>{props.label}</span>
+        <p>{props.note}</p>
       </div>
     </div>
   )

@@ -16,13 +16,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-
 export type ShowcaseSceneId =
+  | 'platform'
   | 'development'
   | 'business'
   | 'knowledge'
+  | 'security'
   | 'content'
-  | 'integration'
+
+export type ShowcaseSelection = {
+  type: 'app' | 'model'
+  id: string
+}
 
 export type ShowcaseUsageRow = {
   applicationId: string
@@ -60,16 +65,16 @@ export type ShowcaseOverview = {
 }
 
 export type ShowcaseDay = { day: string; tokens: number; requests: number }
+
 export type ShowcaseApplicationModel = {
   id: string
   tokens: number
   requests: number
 }
+
 export type ShowcaseApplicationStory = {
   scene: ShowcaseSceneId
   headline: string
-  description: string
-  tags: string[]
   featured: number
 }
 
@@ -87,12 +92,14 @@ export type ShowcaseModel = ShowcaseApplicationModel & {
   type: string
   applicationIds: string[]
 }
+
 export type ShowcaseSceneDefinition = {
   id: ShowcaseSceneId
   name: string
   color: string
   note: string
 }
+
 export type ShowcaseScene = ShowcaseSceneDefinition & {
   tokens: number
   requests: number

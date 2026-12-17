@@ -27,12 +27,13 @@ func TestHistoryCanonicalApplicationsAndPrivateFields(t *testing.T) {
 	assert.Equal(t, "hourly", history.Granularity)
 	assert.Equal(t, "2026-10-04", history.FirstDay)
 	assert.Equal(t, "2026-11-02", history.LastDay)
-	assert.Equal(t, "app:代码辅助", history.Rows[0].ApplicationID)
+	assert.Equal(t, "app:AI 代码辅助", history.Rows[0].ApplicationID)
 	assert.Equal(t, int64(30), history.Rows[0].Tokens)
 	assert.Equal(t, int64(3), history.Rows[0].Requests)
 	assert.Equal(t, "2026-11-02", history.Rows[0].Day)
 	assert.Equal(t, "unassigned", history.Rows[1].ApplicationID)
 	assert.Equal(t, "Unclassified model", history.Rows[1].Model)
+	assert.Equal(t, "app:AI 代码辅助", history.Rows[2].ApplicationID)
 	require.NotNil(t, history.LatestBucket)
 	assert.Equal(t, time.Unix(bucket+3600, 0).UTC().Format(time.RFC3339Nano), *history.LatestBucket)
 	encoded, err := common.Marshal(history)
@@ -57,13 +58,65 @@ func TestHistoryEmptyAndInvalidRanges(t *testing.T) {
 }
 
 func TestApplicationCanonicalNames(t *testing.T) {
-	for _, name := range []string{"代码辅助", "Cline_代码辅助", "MES-Cline-代码辅助", "DIS-owner-代码辅助", "SI3-other-MES-Cline-代码辅助"} {
-		assert.Equal(t, ApplicationIdentity{ID: "app:代码辅助", Name: "代码辅助"}, ApplicationFromKeyName(name))
+	for _, name := range []string{
+		"代码辅助",
+		"Cline_代码辅助",
+		"MES-Cline-代码辅助",
+		"DIS-owner-代码辅助",
+		"SI3-other-MES-Cline-代码辅助",
+		"IC-all-开发利用",
+		"IC-owner-开发支援",
+		"APP-owner-开发利用-多人",
+		"COE-owner-coding",
+		"YMSLX-GPT-WEB",
+		"IC-owner-技术组项目(外部)",
+		"DIS-owner-开发利用",
+		"owner-开发利用",
+	} {
+		assert.Equal(t, ApplicationIdentity{ID: "app:AI 代码辅助", Name: "AI 代码辅助"}, ApplicationFromKeyName(name), name)
 	}
-	assert.Equal(t, "日计业务 A1", ApplicationFromKeyName("SI3-owner-台湾日计A1-STAGE").Name)
+	for _, name := range []string{"DIS-owner-A1-Gentis", "IC-owner-Gentis(dev)", "DIS-owner-yCopilotV1"} {
+		assert.Equal(t, ApplicationIdentity{ID: "app:A1-Gentis 企业智能平台", Name: "A1-Gentis 企业智能平台"}, ApplicationFromKeyName(name), name)
+	}
+	for _, name := range []string{"YMCN-owner-智能体平台", "SI3-owner-yCopilot_YMCN"} {
+		assert.Equal(t, ApplicationIdentity{ID: "app:A1-Gentis 企业智能平台（中国区）", Name: "A1-Gentis 企业智能平台（中国区）"}, ApplicationFromKeyName(name), name)
+	}
+	for _, name := range []string{"SI4-owner-人事智能体", "IC-owner-人事智能体开发"} {
+		assert.Equal(t, ApplicationIdentity{ID: "app:人事智能体", Name: "人事智能体"}, ApplicationFromKeyName(name), name)
+	}
+	for _, name := range []string{"YMSLX-owner-AIPOC", "IC-owner-2D 转 3Dagent"} {
+		assert.Equal(t, ApplicationIdentity{ID: "app:AI 创新场景孵化（POC）", Name: "AI 创新场景孵化（POC）"}, ApplicationFromKeyName(name), name)
+	}
+	assert.Equal(t, "网络安全智能监察平台", ApplicationFromKeyName("CCSG3-owner-网络安全监察平台").Name)
+	assert.Equal(t, "智能会议纪要平台", ApplicationFromKeyName("IC2-owner-会议纪要平台").Name)
+	assert.Equal(t, "AI 问数", ApplicationFromKeyName("SI4-owner-云智算").Name)
+	assert.Equal(t, "设备管理智能体", ApplicationFromKeyName("S1G3-owner-设备管理智能体").Name)
+	assert.Equal(t, "GIMAC", ApplicationFromKeyName("SI1G1-owner-GIMAC").Name)
+	assert.Equal(t, "YMSM-3S", ApplicationFromKeyName("SI2-owner-YMSM-3S").Name)
+	assert.Equal(t, "AI 数字人交互", ApplicationFromKeyName("IC2-owner-数字人").Name)
 	assert.Equal(t, "OpenClaw", ApplicationFromKeyName("openclaw_10.1.2.3").Name)
-	for _, name := range []string{"PRIVATE_PERSON", "DIS-owner-sk-SECRET", "DIS-owner-email@example.com", "DIS-owner-<script>"} {
-		assert.Equal(t, "unassigned", ApplicationFromKeyName(name).ID)
+	for _, name := range []string{
+		"PRIVATE_PERSON",
+		"DIS-owner-sk-SECRET",
+		"DIS-owner-email@example.com",
+		"DIS-owner-<script>",
+		"IC-owner-绩牛测试",
+		"MES1G2-owner-业务自动化",
+		"SI4-owner-ehs",
+		"IC-owner-PPT生成",
+		"SI1-owner-台湾日计A1-STAGE",
+		"CBD-owner-生试进度管理",
+		"CCS-owner-日本Modernize",
+		"IC-owner-pluginAI",
+		"SI1-owner-FE工事项目",
+		"ECD-owner-三明恒利达工厂数字化",
+		"IC_owner_开发利用",
+		"owner_Infra_TraeIDE开发利用",
+		"nmem",
+		"claude-new",
+		"cherry-used",
+	} {
+		assert.Equal(t, "unassigned", ApplicationFromKeyName(name).ID, name)
 	}
 }
 
@@ -86,7 +139,7 @@ func TestLiveCompleteAggregatesNeverTruncatedRequestDetails(t *testing.T) {
 	assert.Equal(t, 1, current.RecognizedApps)
 	assert.Equal(t, 1, current.ActiveModels)
 	require.Len(t, current.Applications, 1)
-	assert.Equal(t, LiveApplication{ID: "app:代码辅助", Name: "代码辅助", InFlight: 4, Prefilling: 1, PromptTokens: 300, MaxAgeMs: 3000}, current.Applications[0])
+	assert.Equal(t, LiveApplication{ID: "app:AI 代码辅助", Name: "AI 代码辅助", InFlight: 4, Prefilling: 1, PromptTokens: 300, MaxAgeMs: 3000}, current.Applications[0])
 	require.Len(t, current.Models, 1)
 	require.NotNil(t, current.Models[0].ObservedTTFTMs)
 	assert.Equal(t, 300.0, *current.Models[0].ObservedTTFTMs)

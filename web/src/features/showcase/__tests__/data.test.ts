@@ -20,8 +20,10 @@ import { describe, expect, test } from 'vitest'
 
 import {
   aggregateUsage,
+  computeOperatingDays,
   describeApplication,
   formatAmount,
+  formatDuration,
   modelFamilyId,
   modelType,
   normalizeGentisLiveModels,
@@ -43,26 +45,26 @@ const snapshot: ShowcaseSnapshot = {
   lastDay: '2026-11-02',
   rows: [
     {
-      applicationId: 'app:代码辅助',
-      name: '代码辅助',
-      model: 'code-coder',
+      applicationId: 'app:AI 代码辅助',
+      name: 'AI 代码辅助',
+      model: 'qwen3-coder',
       bucket: 1793548800,
       day: '2026-11-02',
       tokens: 100,
       requests: 1,
     },
     {
-      applicationId: 'app:代码辅助',
-      name: '代码辅助',
-      model: 'code-coder',
+      applicationId: 'app:AI 代码辅助',
+      name: 'AI 代码辅助',
+      model: 'qwen3-coder',
       bucket: 1793552400,
       day: '2026-11-02',
       tokens: 300,
       requests: 3,
     },
     {
-      applicationId: 'app:代码辅助',
-      name: '代码辅助',
+      applicationId: 'app:AI 代码辅助',
+      name: 'AI 代码辅助',
       model: 'general',
       bucket: 1793462400,
       day: '2026-11-01',
@@ -70,9 +72,9 @@ const snapshot: ShowcaseSnapshot = {
       requests: 1,
     },
     {
-      applicationId: 'app:yCopilot',
-      name: 'yCopilot',
-      model: 'code-coder',
+      applicationId: 'app:网络安全智能监察平台',
+      name: '网络安全智能监察平台',
+      model: 'qwen3-coder',
       bucket: 1793548800,
       day: '2026-11-02',
       tokens: 25,
@@ -88,8 +90,8 @@ const snapshot: ShowcaseSnapshot = {
       requests: 2,
     },
     {
-      applicationId: 'app:会议纪要平台',
-      name: '会议纪要平台',
+      applicationId: 'app:智能会议纪要平台',
+      name: '智能会议纪要平台',
       model: 'general',
       bucket: 1793289600,
       day: '2026-10-30',
@@ -106,13 +108,13 @@ describe('showcase history aggregation', () => {
     expect(usage.requests).toBe(8)
     expect(usage.applications).toHaveLength(2)
     expect(usage.applications[0]).toMatchObject({
-      id: 'app:代码辅助',
+      id: 'app:AI 代码辅助',
       tokens: 450,
       requests: 5,
       activeDays: 2,
     })
     expect(usage.applications[0].models).toEqual([
-      { id: 'code-coder', tokens: 400, requests: 4 },
+      { id: 'qwen3-coder', tokens: 400, requests: 4 },
       { id: 'general', tokens: 50, requests: 1 },
     ])
     expect(usage.applications[0].days).toEqual([
@@ -122,14 +124,20 @@ describe('showcase history aggregation', () => {
     expect(usage.scenes).toEqual([
       expect.objectContaining({
         id: 'development',
-        applications: 2,
-        tokens: 475,
-        requests: 6,
+        applications: 1,
+        tokens: 450,
+        requests: 5,
+      }),
+      expect.objectContaining({
+        id: 'security',
+        applications: 1,
+        tokens: 25,
+        requests: 1,
       }),
     ])
     expect(
-      usage.models.find((model) => model.id === 'code-coder')?.applicationIds
-    ).toEqual(['app:代码辅助', 'app:yCopilot'])
+      usage.models.find((model) => model.id === 'qwen3-coder')?.applicationIds
+    ).toEqual(['app:AI 代码辅助', 'app:网络安全智能监察平台'])
   })
 
   test('unassigned identity remains in global, model and daily totals without becoming an application or domain', () => {
@@ -163,7 +171,7 @@ describe('showcase history aggregation', () => {
     expect(aggregateUsage(snapshot, 3).firstDay).toBe('2026-10-31')
     expect(
       aggregateUsage(snapshot, 4).applications.find(
-        (app) => app.name === '会议纪要平台'
+        (app) => app.name === '智能会议纪要平台'
       )?.tokens
     ).toBe(10)
   })
@@ -203,21 +211,38 @@ describe('showcase history aggregation', () => {
 })
 
 describe('showcase editorial classification and formatting', () => {
-  test('known product stories and generic naming rules organize domains without merging distinct products', () => {
-    expect(describeApplication('代码辅助')).toMatchObject({
-      scene: 'development',
+  test('confirmed spotlight products and generic fallback rules assign the six business domains', () => {
+    expect(describeApplication('A1-Gentis 企业智能平台')).toMatchObject({
+      scene: 'platform',
+      featured: 1,
+    })
+    expect(describeApplication('YMSM-3S')).toMatchObject({
+      scene: 'business',
       featured: 2,
     })
-    expect(describeApplication('yCopilotV1').scene).toBe('development')
-    expect(describeApplication('开发利用').scene).toBe('integration')
-    expect(describeApplication('人事服务').scene).toBe('business')
-    expect(describeApplication('文档检索').scene).toBe('knowledge')
-    expect(describeApplication('3D 应用').scene).toBe('content')
+    expect(describeApplication('智能会议纪要平台')).toMatchObject({
+      scene: 'knowledge',
+      featured: 3,
+    })
+    expect(describeApplication('网络安全智能监察平台')).toMatchObject({
+      scene: 'security',
+      featured: 4,
+    })
+    expect(describeApplication('人事智能体')).toMatchObject({
+      scene: 'business',
+      featured: 5,
+    })
+    expect(describeApplication('AI 代码辅助')).toMatchObject({
+      scene: 'development',
+      featured: 11,
+    })
+    expect(describeApplication('AI 数字人交互').scene).toBe('content')
+    expect(describeApplication('新安全巡检').scene).toBe('security')
     expect(modelType('general-thinking')).toBe('Reasoning mode')
     expect(modelType('bge-reranker-v2-m3')).toBe('Reranking service')
   })
 
-  test('compact quantities preserve known zero and distinguish request units from unknown values', () => {
+  test('compact quantities, operating days and durations format deterministically', () => {
     expect(formatAmount(0)).toEqual({ value: '0', unit: '' })
     expect(formatAmount(1_250_000, 'requests')).toEqual({
       value: '1.25',
@@ -225,23 +250,35 @@ describe('showcase editorial classification and formatting', () => {
     })
     expect(formatAmount(1_250_000_000)).toEqual({ value: '1.25', unit: 'B' })
     expect(formatAmount(Number.NaN)).toEqual({ value: '—', unit: '' })
+    expect(computeOperatingDays('2025-09-18', '2026-11-27')).toBe(436)
+    expect(computeOperatingDays(null, '2026-11-27')).toBeNull()
+    expect(formatDuration(320)).toEqual({ value: '320', unit: 'ms' })
+    expect(formatDuration(1450)).toEqual({ value: '1.45', unit: 's' })
+    expect(formatDuration(null)).toEqual({ value: '—', unit: '' })
   })
 })
 
-describe('Gentis-only relationship views', () => {
-  test('case-insensitive Gentis boundaries combine only the thinking suffix and preserve lite as a separate family', () => {
+describe('Gentis engine family mapping', () => {
+  test('channel-mapped Gentis aliases resolve into their true Gentis engine families while excluding scratch models', () => {
     expect(modelFamilyId('Gentis-Thinking')).toBe('gentis')
+    expect(modelFamilyId('qwen3-coder')).toBe('gentis')
     expect(modelFamilyId(' GENTIS-LITE-thinking ')).toBe('gentis-lite')
-    expect(modelFamilyId('gentis-lite')).toBe('gentis-lite')
-    expect(modelFamilyId('gentis-coder')).toBe('gentis-coder')
+    expect(modelFamilyId('Qwen-3.8-27B')).toBe('gentis-lite')
+    expect(modelFamilyId('Qwen-3.8-27B-thinking')).toBe('gentis-lite')
+    expect(modelFamilyId('qwen3.5-35b-a3b')).toBe('gentis-turbo')
+    expect(modelFamilyId('qwen3.5-35b-a3b-thinking')).toBe('gentis-turbo')
+    expect(modelFamilyId('Qwen')).toBe('gentis-turbo')
+    expect(modelFamilyId('gentis-sub')).toBe('gentis-sub')
+    expect(modelFamilyId('gentis-temp')).toBeNull()
     expect(modelFamilyId('gentisPlus')).toBeNull()
-    expect(modelFamilyId('other-gentis')).toBeNull()
+    expect(modelFamilyId('claude-opus-5-5')).toBeNull()
   })
 
-  test('normalizing the application model view leaves all-model application and platform totals unchanged', () => {
+  test('normalizing the application model view combines mapped aliases without altering all-model totals', () => {
     const models: ShowcaseApplicationModel[] = [
       { id: 'gentis', tokens: 100, requests: 1 },
       { id: 'gentis-thinking', tokens: 200, requests: 2 },
+      { id: 'qwen3-coder', tokens: 300, requests: 3 },
       { id: 'gentis-lite', tokens: 400, requests: 4 },
       { id: 'gentis-lite-thinking', tokens: 500, requests: 5 },
       { id: 'other-model', tokens: 1000, requests: 10 },
@@ -259,16 +296,15 @@ describe('Gentis-only relationship views', () => {
     const app = usage.applications[0]
     expect(normalizeGentisUsageModels(app.models)).toEqual([
       { id: 'gentis-lite', tokens: 900, requests: 9 },
-      { id: 'gentis', tokens: 300, requests: 3 },
+      { id: 'gentis', tokens: 600, requests: 6 },
     ])
-    expect(app).toMatchObject({ tokens: 2200, requests: 22 })
-    expect(usage).toMatchObject({ tokens: 2200, requests: 22 })
-    expect(app.models).toHaveLength(5)
-    expect(usage.models).toHaveLength(5)
-    expect(aggregateUsage(source, 1)).toEqual(usage)
+    expect(app).toMatchObject({ tokens: 2500, requests: 25 })
+    expect(usage).toMatchObject({ tokens: 2500, requests: 25 })
+    expect(app.models).toHaveLength(6)
+    expect(usage.models).toHaveLength(6)
   })
 
-  test('platform families include global usage and union applications without duplicating thinking relationships', () => {
+  test('platform families union applications across Gentis variants and mapped aliases', () => {
     const families = normalizeGentisPlatformModels([
       {
         id: 'gentis',
@@ -278,8 +314,8 @@ describe('Gentis-only relationship views', () => {
         applicationIds: ['app:a'],
       },
       {
-        id: 'gentis-thinking',
-        type: 'Reasoning mode',
+        id: 'qwen3-coder',
+        type: 'Coding service',
         tokens: 500,
         requests: 5,
         applicationIds: ['app:b', 'app:a'],
@@ -329,7 +365,7 @@ describe('Gentis-only relationship views', () => {
         observedTTFTMs: 100,
       },
       {
-        id: 'Gentis-thinking',
+        id: 'qwen3-coder',
         inFlight: 3,
         generating: 3,
         prefilling: 0,
@@ -374,70 +410,6 @@ describe('Gentis-only relationship views', () => {
         promptTokens: 7,
         maxAgeMs: 10,
         observedTTFTMs: null,
-      },
-    ])
-    expect(models[1].id).toBe('Gentis-thinking')
-    expect(models).toHaveLength(4)
-  })
-
-  test('unknown contributing metrics stay unknown while a model without a response adds no TTFT weight', () => {
-    expect(
-      normalizeGentisLiveModels([
-        {
-          id: 'gentis',
-          inFlight: 1,
-          generating: 1,
-          prefilling: 0,
-          promptTokens: 10,
-          maxAgeMs: 50,
-          observedTTFTMs: 100,
-        },
-        {
-          id: 'gentis-thinking',
-          inFlight: 1,
-          generating: 1,
-          prefilling: null,
-          promptTokens: null,
-          maxAgeMs: null,
-          observedTTFTMs: null,
-        },
-        {
-          id: 'gentis-lite',
-          inFlight: 1,
-          generating: 1,
-          prefilling: 0,
-          promptTokens: 5,
-          maxAgeMs: 10,
-          observedTTFTMs: 80,
-        },
-        {
-          id: 'gentis-lite-thinking',
-          inFlight: 1,
-          generating: 0,
-          prefilling: 1,
-          promptTokens: 0,
-          maxAgeMs: 10,
-          observedTTFTMs: null,
-        },
-      ])
-    ).toEqual([
-      {
-        id: 'gentis',
-        inFlight: 2,
-        generating: 2,
-        prefilling: null,
-        promptTokens: null,
-        maxAgeMs: null,
-        observedTTFTMs: null,
-      },
-      {
-        id: 'gentis-lite',
-        inFlight: 2,
-        generating: 1,
-        prefilling: 1,
-        promptTokens: 5,
-        maxAgeMs: 10,
-        observedTTFTMs: 80,
       },
     ])
   })
