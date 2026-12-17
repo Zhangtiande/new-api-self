@@ -5547,7 +5547,7 @@
     "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.": "Максимум токенов в минуту для этого пользователя (ввод + вывод вместе). 0 = использовать значения политики вычислений, -1 = исключение.",
     "Compute Policy": "Политика вычислений",
     "Enable Compute Policy": "Включить политику вычислений",
-    "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.": "В совпавших временных окнах пользователи и ключи без явного лимита получают заданные окном максимальный контекст и токены в минуту (TPM). Явные лимиты (положительные значения) действуют всегда; -1 — исключение. Вне окон ограничений нет.",
+    "The active window sets the default maximum input tokens when both user and key limits are set to 0.": "Если лимиты пользователя и ключа равны 0, применяется лимит входных токенов по умолчанию для текущего временного окна.",
     "Policy Windows": "Окна политики",
     "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.": "JSON-массив проверяется сверху вниз (берётся первое совпадение) в часовом поясе сервера. weekdays: 0=воскресенье…6=суббота, пусто = каждый день; start/end в формате HH:MM, end не включается; start позже end — переход через полночь; 0 отключает это значение по умолчанию.",
     "Currently matched window": "Текущее совпавшее окно",

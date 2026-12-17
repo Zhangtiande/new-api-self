@@ -3,9 +3,11 @@ package common
 import (
 	"testing"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGetMaxContextTokens(t *testing.T) {
@@ -38,33 +40,28 @@ func TestGetMaxContextTokens(t *testing.T) {
 }
 
 // 算力策略兜底：双方均为 0 时取时段默认；显式配置（正值/-1 豁免）全天生效。
-func TestMaxContextAndTPMPolicyFallback(t *testing.T) {
+func TestMaxContextPolicyFallback(t *testing.T) {
 	settings := operation_setting.GetComputePolicySettings()
 	orig := *settings
 	t.Cleanup(func() { *settings = orig })
 	settings.Enabled = true
 	settings.Windows = []operation_setting.ComputePolicyWindow{
-		{Start: "00:00", End: "24:00", MaxContextTokens: 32000, TPMLimit: 100000},
+		{Start: "00:00", End: "24:00", MaxContextTokens: 32000},
 	}
 
 	// 未显式配置 → 策略默认
 	info := &RelayInfo{}
 	assert.Equal(t, 32000, info.GetMaxContextTokens())
-	assert.Equal(t, 100000, info.GetTPMLimit())
 
 	// 显式正值无视策略默认，全天生效（可高于策略值）
 	info = &RelayInfo{TokenMaxContextTokens: 200000}
 	assert.Equal(t, 200000, info.GetMaxContextTokens())
 	info = &RelayInfo{UserSetting: dto.UserSetting{MaxContextTokens: 64000}}
 	assert.Equal(t, 64000, info.GetMaxContextTokens())
-	info = &RelayInfo{UserSetting: dto.UserSetting{TPMLimit: 500000}}
-	assert.Equal(t, 500000, info.GetTPMLimit())
 
 	// -1 显式豁免 → 不限
 	info = &RelayInfo{TokenMaxContextTokens: -1}
 	assert.Equal(t, 0, info.GetMaxContextTokens())
-	info = &RelayInfo{UserSetting: dto.UserSetting{TPMLimit: -1}}
-	assert.Equal(t, 0, info.GetTPMLimit())
 
 	// 豁免的一方不遮蔽另一方的显式上限
 	info = &RelayInfo{TokenMaxContextTokens: -1, UserSetting: dto.UserSetting{MaxContextTokens: 4096}}
@@ -74,5 +71,14 @@ func TestMaxContextAndTPMPolicyFallback(t *testing.T) {
 	settings.Enabled = false
 	info = &RelayInfo{}
 	assert.Equal(t, 0, info.GetMaxContextTokens())
-	assert.Equal(t, 0, info.GetTPMLimit())
+}
+
+func TestUserContextUpdatePreservesLegacyTPM(t *testing.T) {
+	var setting dto.UserSetting
+	require.NoError(t, common.Unmarshal([]byte(`{"tpm_limit":-1}`), &setting))
+	setting.MaxContextTokens = 4096
+	data, err := common.Marshal(setting)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"tpm_limit":-1`)
+	assert.Equal(t, 4096, (&RelayInfo{UserSetting: setting}).GetMaxContextTokens())
 }

@@ -757,24 +757,6 @@ func (info *RelayInfo) GetMaxContextTokens() int {
 	return 0
 }
 
-// GetTPMLimit 返回本次请求生效的用户级每分钟 token 上限：
-// 用户显式配置（正值全天生效，负值豁免）优先，0 跟随算力策略当前时段默认。
-func (info *RelayInfo) GetTPMLimit() int {
-	if info == nil {
-		return 0
-	}
-	if v := info.UserSetting.TPMLimit; v != 0 {
-		if v < 0 {
-			return 0
-		}
-		return v
-	}
-	if w := operation_setting.ActiveComputePolicyWindow(); w != nil && w.TPMLimit > 0 {
-		return w.TPMLimit
-	}
-	return 0
-}
-
 // ---------------------------------------------------------------------------
 // convmeta.Meta implementation — the view format converters see. Keep these
 // thin: they only expose protocol state, never billing/user fields.

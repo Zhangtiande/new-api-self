@@ -463,37 +463,6 @@ export function UsersMutateDrawer({
 
                   <FormField
                     control={form.control}
-                    name='tpm_limit'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('TPM Limit (tokens/min)')}</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            type='number'
-                            min='-1'
-                            step='1'
-                            placeholder={t('0 = follow policy, -1 = exempt')}
-                            value={field.value ?? 0}
-                            onChange={(e) =>
-                              field.onChange(
-                                Number.parseInt(e.target.value, 10) || 0
-                              )
-                            }
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          {t(
-                            'Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.'
-                          )}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
                     name='remark'
                     render={({ field }) => (
                       <FormItem>

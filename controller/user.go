@@ -696,7 +696,6 @@ func UpdateUser(c *gin.Context) {
 	var req struct {
 		model.User
 		MaxContextTokens *int `json:"max_context_tokens"`
-		TPMLimit         *int `json:"tpm_limit"`
 	}
 	err := common.DecodeJson(c.Request.Body, &req)
 	if err != nil || req.User.Id == 0 {
@@ -705,10 +704,6 @@ func UpdateUser(c *gin.Context) {
 	}
 	if req.MaxContextTokens != nil && *req.MaxContextTokens < -1 {
 		common.ApiErrorMsg(c, "max_context_tokens 仅允许 -1、0 或正数")
-		return
-	}
-	if req.TPMLimit != nil && *req.TPMLimit < -1 {
-		common.ApiErrorMsg(c, "tpm_limit 仅允许 -1、0 或正数")
 		return
 	}
 	updatedUser := req.User
@@ -761,14 +756,9 @@ func UpdateUser(c *gin.Context) {
 			return
 		}
 	}
-	if req.MaxContextTokens != nil || req.TPMLimit != nil {
+	if req.MaxContextTokens != nil {
 		setting := originUser.GetSetting()
-		if req.MaxContextTokens != nil {
-			setting.MaxContextTokens = *req.MaxContextTokens
-		}
-		if req.TPMLimit != nil {
-			setting.TPMLimit = *req.TPMLimit
-		}
+		setting.MaxContextTokens = *req.MaxContextTokens
 		if err := model.UpdateUserSetting(updatedUser.Id, setting); err != nil {
 			common.ApiError(c, err)
 			return
@@ -1564,7 +1554,7 @@ func UpdateUserSetting(c *gin.Context) {
 		UpstreamModelUpdateNotifyEnabled: upstreamModelUpdateNotifyEnabled,
 		AcceptUnsetRatioModel:            req.AcceptUnsetModelRatioModel,
 		RecordIpLog:                      req.RecordIpLog,
-		// 管理员专属字段，用户自助保存时原样保留
+		// 自助保存时保留管理员设置的上下文上限和历史字段
 		MaxContextTokens: existingSettings.MaxContextTokens,
 		TPMLimit:         existingSettings.TPMLimit,
 	}

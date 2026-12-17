@@ -82,8 +82,7 @@ const WINDOWS_PLACEHOLDER = `[
     "weekdays": [1, 2, 3, 4, 5],
     "start": "09:00",
     "end": "18:00",
-    "max_context_tokens": 32000,
-    "tpm_limit": 100000
+    "max_context_tokens": 32000
   }
 ]`
 
@@ -93,7 +92,6 @@ type PolicyWindow = {
   start?: string
   end?: string
   max_context_tokens?: number
-  tpm_limit?: number
 }
 
 /** Mirrors the backend "HH:MM" parser; end may be "24:00". */
@@ -225,7 +223,7 @@ export function ComputePolicySection({
                   <FormLabel>{t('Enable Compute Policy')}</FormLabel>
                   <FormDescription>
                     {t(
-                      'During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.'
+                      'The active window sets the default maximum input tokens when both user and key limits are set to 0.'
                     )}
                   </FormDescription>
                 </SettingsSwitchContent>
@@ -281,10 +279,6 @@ export function ComputePolicySection({
                   {t('Max Context (tokens)')}
                   {': '}
                   {preview.matched.max_context_tokens || '∞'}
-                  {' · '}
-                  {t('TPM Limit (tokens/min)')}
-                  {': '}
-                  {preview.matched.tpm_limit || '∞'}
                 </div>
               ) : (
                 <div>

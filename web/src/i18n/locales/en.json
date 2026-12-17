@@ -5547,7 +5547,7 @@
     "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.": "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.",
     "Compute Policy": "Compute Policy",
     "Enable Compute Policy": "Enable Compute Policy",
-    "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.": "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.",
+    "The active window sets the default maximum input tokens when both user and key limits are set to 0.": "The active window sets the default maximum input tokens when both user and key limits are set to 0.",
     "Policy Windows": "Policy Windows",
     "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.": "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.",
     "Currently matched window": "Currently matched window",

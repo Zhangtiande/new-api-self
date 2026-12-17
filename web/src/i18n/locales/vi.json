@@ -5547,7 +5547,7 @@
     "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.": "Số token tối đa mỗi phút cho người dùng này (đầu vào + đầu ra). 0 = theo mặc định của chính sách tính toán, -1 = miễn trừ.",
     "Compute Policy": "Chính sách tính toán",
     "Enable Compute Policy": "Bật chính sách tính toán",
-    "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.": "Trong các khung giờ khớp, người dùng và khóa không có giới hạn rõ ràng sẽ dùng ngữ cảnh tối đa và token mỗi phút (TPM) mặc định của khung giờ đó. Giới hạn rõ ràng (giá trị dương) luôn có hiệu lực; -1 là miễn trừ. Ngoài mọi khung giờ, không có giới hạn nào.",
+    "The active window sets the default maximum input tokens when both user and key limits are set to 0.": "Khi giới hạn của cả người dùng và khóa đều là 0, hệ thống áp dụng giới hạn token đầu vào mặc định của khung giờ hiện tại.",
     "Policy Windows": "Khung giờ chính sách",
     "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.": "Mảng JSON được duyệt từ trên xuống (lấy khớp đầu tiên) theo múi giờ máy chủ. weekdays: 0=Chủ nhật…6=Thứ bảy, để trống = mỗi ngày; start/end dạng HH:MM, end không bao gồm; start muộn hơn end nghĩa là qua nửa đêm; 0 tắt mặc định đó.",
     "Currently matched window": "Khung giờ đang khớp",

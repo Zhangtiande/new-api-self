@@ -5547,7 +5547,7 @@
     "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.": "このユーザーが毎分消費できるトークン総量（入力+出力）。0 = 算力ポリシーの既定に従う、-1 = 適用除外。",
     "Compute Policy": "算力ポリシー",
     "Enable Compute Policy": "算力ポリシーを有効化",
-    "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.": "一致した時間帯では、上限を明示設定していないユーザー/キーにその時間帯の既定の最大コンテキストと毎分トークン数（TPM）が適用されます。明示設定（正の値）は常に終日有効、-1 は適用除外。どの時間帯にも一致しない場合は制限されません。",
+    "The active window sets the default maximum input tokens when both user and key limits are set to 0.": "ユーザーとキーの上限が両方とも 0 の場合、現在の時間帯のデフォルトの入力トークン上限が適用されます。",
     "Policy Windows": "ポリシー時間帯",
     "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.": "JSON 配列を上から順に評価（最初の一致を採用）、サーバーのタイムゾーンで判定。weekdays：0=日曜…6=土曜、空は毎日；start/end は HH:MM（end は含まない）；start が end より遅い場合は日をまたぐ；0 はその既定を無効化。",
     "Currently matched window": "現在一致中の時間帯",

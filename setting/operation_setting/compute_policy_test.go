@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -27,7 +28,6 @@ func TestMatchComputePolicyWindowAt(t *testing.T) {
 		Start:            "09:00",
 		End:              "18:00",
 		MaxContextTokens: 32000,
-		TPMLimit:         100000,
 	}
 	night := ComputePolicyWindow{Name: "night", Start: "22:00", End: "06:00"}
 
@@ -72,4 +72,13 @@ func TestMatchComputePolicyWindowDisabledAndInvalid(t *testing.T) {
 	got := MatchComputePolicyWindowAt(policyTime(24, 10, 0))
 	require.NotNil(t, got)
 	assert.Equal(t, "first", got.Name)
+}
+
+func TestComputePolicyWindowsPreserveLegacyTPM(t *testing.T) {
+	const raw = `[{"start":"09:00","end":"18:00","max_context_tokens":32000,"tpm_limit":100000}]`
+	var windows []ComputePolicyWindow
+	require.NoError(t, common.Unmarshal([]byte(raw), &windows))
+	data, err := common.Marshal(windows)
+	require.NoError(t, err)
+	assert.JSONEq(t, raw, string(data))
 }

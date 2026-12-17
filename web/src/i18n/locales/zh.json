@@ -5547,7 +5547,7 @@
     "Maximum tokens per minute for this user (prompt + completion combined). 0 = follow the compute policy defaults, -1 = exempt.": "该用户每分钟可消耗的 token 总量（输入+输出）。0 = 跟随算力策略默认，-1 = 豁免。",
     "Compute Policy": "算力策略",
     "Enable Compute Policy": "启用算力策略",
-    "During matched time windows, users and keys without an explicit limit get the window default max context and tokens-per-minute (TPM). Explicit limits (positive values) always apply; -1 exempts. Outside any window, nothing is limited.": "在命中的时间窗口内，未显式配置上限的用户/密钥使用该窗口默认的最大上下文与每分钟 token 数（TPM）。显式配置（正值）始终全天生效；-1 表示豁免。未命中任何窗口时不施加限制。",
+    "The active window sets the default maximum input tokens when both user and key limits are set to 0.": "当用户和密钥的上限均为 0 时，使用当前时段的默认输入 token 上限。",
     "Policy Windows": "策略窗口",
     "JSON array checked top-down (first match wins) in the server timezone. weekdays: 0=Sunday…6=Saturday, empty = every day; start/end are HH:MM with end exclusive; start later than end wraps past midnight; 0 disables that default.": "JSON 数组，自上而下匹配（取第一个命中），按服务器时区判定。weekdays：0=周日…6=周六，留空表示每天；start/end 为 HH:MM，end 不含；start 晚于 end 表示跨天；0 表示该项无默认限制。",
     "Currently matched window": "当前命中窗口",

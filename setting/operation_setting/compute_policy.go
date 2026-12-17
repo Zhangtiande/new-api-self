@@ -10,7 +10,7 @@ import (
 )
 
 // 算力策略：按时间窗口为「未显式配置上限」的用户/令牌提供默认的
-// 单请求上下文上限与每分钟 token 上限（TPM）。
+// 单请求上下文上限。
 //   - 显式配置（正值全天生效，-1 显式豁免）不受策略影响；
 //   - 窗口按配置顺序取第一个命中；时间按服务器本地时区判定；
 //   - 未启用或无命中时不施加任何默认限制。
@@ -21,7 +21,7 @@ type ComputePolicyWindow struct {
 	Start            string `json:"start"`              // "HH:MM"（含）
 	End              string `json:"end"`                // "HH:MM"（不含）；小于 Start 表示跨天
 	MaxContextTokens int    `json:"max_context_tokens,omitempty"`
-	TPMLimit         int    `json:"tpm_limit,omitempty"`
+	TPMLimit         int    `json:"tpm_limit,omitempty"` // 仅用于兼容历史 compute_policy.windows JSON
 }
 
 type ComputePolicySettings struct {
