@@ -119,12 +119,6 @@ const LazyMonthlyReport = lazy(() =>
   }))
 )
 
-const LazyContentInsight = lazy(() =>
-  import('@/features/content-insight/insight-section').then((m) => ({
-    default: m.ContentInsightSection,
-  }))
-)
-
 const LazyShowcase = lazy(() =>
   import('@/features/showcase').then((m) => ({ default: m.ShowcaseDashboard }))
 )
@@ -215,9 +209,6 @@ const SECTION_META: Record<DashboardSectionId, { titleKey: string }> = {
   report: {
     titleKey: 'Monthly Report',
   },
-  insight: {
-    titleKey: 'Content Insight',
-  },
   live: {
     titleKey: 'Live Status',
   },
@@ -284,7 +275,6 @@ export function Dashboard() {
           section !== 'overview' &&
           ((section !== 'users' &&
             section !== 'report' &&
-            section !== 'insight' &&
             section !== 'live' &&
             section !== 'showcase') ||
             isAdmin)
@@ -461,13 +451,6 @@ export function Dashboard() {
             <FadeIn>
               <Suspense fallback={<ModelChartsFallback />}>
                 <LazyMonthlyReport />
-              </Suspense>
-            </FadeIn>
-          )}
-          {activeSection === 'insight' && isAdmin && (
-            <FadeIn>
-              <Suspense fallback={<ModelChartsFallback />}>
-                <LazyContentInsight />
               </Suspense>
             </FadeIn>
           )}

@@ -341,8 +341,6 @@ func migrateDB() error {
 		&Redemption{},
 		&Ability{},
 		&Log{},
-		&ChatQuestion{},
-		&ChatTermStat{},
 		&Midjourney{},
 		&TopUp{},
 		&QuotaData{},
@@ -392,7 +390,7 @@ func migrateLOGDB() error {
 	if common.UsingLogDatabase(common.DatabaseTypeClickHouse) {
 		return migrateClickHouseLogDB()
 	}
-	return LOG_DB.AutoMigrate(&Log{}, &ChatQuestion{}, &ChatTermStat{})
+	return LOG_DB.AutoMigrate(&Log{})
 }
 
 func migrateClickHouseLogDB() error {
